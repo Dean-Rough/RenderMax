@@ -17,8 +17,8 @@ interface GenerationFormProps {
 }
 
 export function GenerationForm({ onGenerate }: GenerationFormProps) {
-  const [moodboard, setMoodboard] = useState<string>();
-  const [inspiration, setInspiration] = useState<string>();
+  const [sketchupScene, setSketchupScene] = useState<string>();
+  const [moodboards, setMoodboards] = useState<string[]>([]);
   const [model, setModel] = useState<'nano-banana' | 'imagen-4'>('nano-banana');
   const [spaceType, setSpaceType] = useState('');
   const [population, setPopulation] = useState<'none' | 'sparse' | 'mild' | 'busy'>('none');
@@ -29,17 +29,27 @@ export function GenerationForm({ onGenerate }: GenerationFormProps) {
   const [isGenerating, setIsGenerating] = useState(false);
 
   // Advanced parameters
-  const [aspectRatio, setAspectRatio] = useState('16:9');
-  const [negativePrompt, setNegativePrompt] = useState('');
+  const [aspectRatio, setAspectRatio] = useState('retain');
+  const [negativePrompt, setNegativePrompt] = useState('distorted geometry, warped perspective, incorrect proportions');
   const [guidanceScale, setGuidanceScale] = useState(7.5);
   const [numberOfImages, setNumberOfImages] = useState(1);
   const [seed, setSeed] = useState<number>();
 
+  const addMoodboard = (image: string | undefined) => {
+    if (image) {
+      setMoodboards([...moodboards, image]);
+    }
+  };
+
+  const removeMoodboard = (index: number) => {
+    setMoodboards(moodboards.filter((_, i) => i !== index));
+  };
+
   const params: ImageGenerationParams = {
     model,
     prompt,
-    moodboardImage: moodboard,
-    inspirationImage: inspiration,
+    moodboardImage: moodboards[0], // Send first moodboard as primary
+    inspirationImage: sketchupScene,
     spaceType,
     population,
     lightingLevel,
@@ -55,8 +65,13 @@ export function GenerationForm({ onGenerate }: GenerationFormProps) {
   const tokenEstimate: TokenEstimate = estimateTokens(params);
 
   const handleGenerate = async () => {
+    if (!sketchupScene) {
+      alert('Please upload your SketchUp scene');
+      return;
+    }
+
     if (!prompt) {
-      alert('Please enter a prompt');
+      alert('Please enter transformation instructions');
       return;
     }
 
@@ -89,29 +104,59 @@ export function GenerationForm({ onGenerate }: GenerationFormProps) {
           </Select>
         </div>
 
-        {/* Image Uploads */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* SketchUp Scene - Primary Input */}
+        <div className="space-y-2 p-4 border-2 border-primary/20 rounded-lg bg-primary/5">
+          <Label className="text-base font-semibold">SketchUp Scene (Required)</Label>
+          <p className="p2 mb-2">
+            Upload your SketchUp screenshot. The geometry and perspective will be strictly preserved.
+          </p>
           <ImageUpload
-            label="Moodboard"
-            value={moodboard}
-            onChange={setMoodboard}
+            label=""
+            value={sketchupScene}
+            onChange={setSketchupScene}
           />
-          <ImageUpload
-            label="Inspiration"
-            value={inspiration}
-            onChange={setInspiration}
-          />
+        </div>
+
+        {/* Moodboards - Multiple */}
+        <div className="space-y-2">
+          <Label>Moodboard Images (Optional)</Label>
+          <p className="p2 mb-2">Add style references for materials, lighting, and atmosphere</p>
+
+          {moodboards.map((moodboard, index) => (
+            <div key={index} className="relative">
+              <img src={moodboard} alt={`Moodboard ${index + 1}`} className="w-full h-32 object-cover rounded-lg" />
+              <Button
+                variant="destructive"
+                size="sm"
+                className="absolute top-2 right-2"
+                onClick={() => removeMoodboard(index)}
+              >
+                Remove
+              </Button>
+            </div>
+          ))}
+
+          {moodboards.length < 4 && (
+            <ImageUpload
+              label={moodboards.length === 0 ? "Add First Moodboard" : "Add Another Moodboard"}
+              value={undefined}
+              onChange={addMoodboard}
+            />
+          )}
         </div>
 
         {/* Main Prompt */}
         <div className="space-y-2">
-          <Label>Prompt</Label>
+          <Label>Transformation Instructions</Label>
           <Textarea
-            placeholder="Describe the space you want to generate..."
+            placeholder="Describe how to transform your SketchUp scene into a photorealistic image (e.g., 'Modern Scandinavian interior with natural oak flooring, white walls, large windows with soft natural light...')"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={4}
           />
+          <p className="p2">
+            Focus on materials, lighting, atmosphere, and photorealistic details. Geometry will be preserved automatically.
+          </p>
         </div>
 
         {/* Space Type */}
@@ -177,12 +222,14 @@ export function GenerationForm({ onGenerate }: GenerationFormProps) {
             <div className="space-y-2">
               <Label>Aspect Ratio</Label>
               <Select value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value)}>
+                <option value="retain">Retain Original (Match SketchUp Scene)</option>
                 <option value="16:9">16:9 (Landscape)</option>
-                <option value="4:3">4:3</option>
+                <option value="4:3">4:3 (Landscape)</option>
                 <option value="1:1">1:1 (Square)</option>
                 <option value="3:4">3:4 (Portrait)</option>
-                <option value="9:16">9:16 (Vertical)</option>
+                <option value="9:16">9:16 (Portrait Tall)</option>
               </Select>
+              <p className="p2">Choose 'Retain Original' to preserve your SketchUp scene's dimensions</p>
             </div>
 
             <div className="space-y-2">
@@ -242,19 +289,19 @@ export function GenerationForm({ onGenerate }: GenerationFormProps) {
         {/* Generate Button */}
         <Button
           onClick={handleGenerate}
-          disabled={isGenerating || !prompt}
+          disabled={isGenerating || !prompt || !sketchupScene}
           className="w-full"
           size="lg"
         >
           {isGenerating ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Generating...
+              Transforming Scene...
             </>
           ) : (
             <>
               <Sparkles className="mr-2 h-4 w-4" />
-              Generate Image
+              Transform to Photorealistic
             </>
           )}
         </Button>

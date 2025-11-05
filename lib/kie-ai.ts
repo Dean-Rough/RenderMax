@@ -82,8 +82,21 @@ export async function generateImage(params: ImageGenerationParams): Promise<stri
     throw new Error('KIE_AI_API_KEY not found in environment variables');
   }
 
-  // Build the full prompt
-  let fullPrompt = params.prompt;
+  // Build the full prompt with emphasis on geometry preservation
+  let fullPrompt = '';
+
+  // Emphasize that this is a SketchUp scene transformation
+  if (params.inspirationImage) {
+    fullPrompt = `Transform the provided SketchUp scene into a photorealistic image. CRITICAL: Preserve the exact geometry, perspective, camera angle, and spatial proportions from the SketchUp scene. Do not alter the architectural structure or viewpoint. `;
+  }
+
+  // Add style reference from moodboard
+  if (params.moodboardImage) {
+    fullPrompt += `Use the provided moodboard image(s) as style reference for materials, textures, lighting quality, and atmosphere only. `;
+  }
+
+  // User's transformation instructions
+  fullPrompt += params.prompt;
 
   if (params.spaceType) {
     fullPrompt += ` | Space type: ${params.spaceType}`;
@@ -105,14 +118,8 @@ export async function generateImage(params: ImageGenerationParams): Promise<stri
     fullPrompt += ` | Additional: ${params.additionalInfo}`;
   }
 
-  // Add reference to moodboard and inspiration
-  if (params.moodboardImage) {
-    fullPrompt = `Using the provided moodboard as style reference. ${fullPrompt}`;
-  }
-
-  if (params.inspirationImage) {
-    fullPrompt = `Using the provided inspiration image as reference. ${fullPrompt}`;
-  }
+  // Reinforce geometry preservation
+  fullPrompt += ` | IMPORTANT: Maintain exact geometry and perspective from the SketchUp scene.`;
 
   // Call Kie AI API
   const response = await fetch('https://api.kie.ai/v1/images/generations', {

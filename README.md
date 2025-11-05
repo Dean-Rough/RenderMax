@@ -74,24 +74,55 @@ npm run dev
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser
 
+### Quick Start with Claude Code (Cursor AI)
+
+If you're using Claude Code in Cursor, you can set up and run the project with these simple commands:
+
+1. **Clone and setup**:
+   Ask Claude Code: "Clone this repo, install dependencies, and set up the environment"
+
+2. **Run the development server**:
+   \`\`\`bash
+   npm run dev
+   \`\`\`
+
+3. **Build for production**:
+   \`\`\`bash
+   npm run build
+   npm start
+   \`\`\`
+
+**Note**: Make sure your `.env` file contains a valid `KIE_AI_API_KEY` before running.
+
 ## Usage
 
-1. **Generate an Image**:
-   - Upload moodboard and inspiration images (optional)
-   - Select your model (Nano Banana or Imagen 4)
-   - Configure space parameters
-   - Enter your prompt
-   - Click "Generate Image"
+### Workflow: SketchUp Scene → Photorealistic Render
 
-2. **Edit the Image**:
+RenderMax is designed to transform your SketchUp designs into photorealistic images while **strictly preserving the original geometry and perspective**.
+
+1. **Transform SketchUp to Photorealistic Image**:
+   - **Upload your SketchUp scene** (required) - Take a screenshot of your SketchUp design
+   - **Add moodboard images** (optional) - Upload up to 4 reference images for materials, lighting, and style
+   - **Select AI model**: Nano Banana (fast) or Imagen 4 (highest quality)
+   - **Configure space parameters**:
+     - Type of space (living room, office, etc.)
+     - Population level (none, sparse, mild, busy)
+     - Lighting levels and temperature
+   - **Enter transformation instructions**: Describe materials, textures, lighting, atmosphere
+   - **Choose aspect ratio**: Retain original or select portrait/landscape
+   - Click "Transform to Photorealistic"
+
+   **Key Feature**: The geometry, camera angle, and spatial proportions from your SketchUp scene are preserved exactly. Only materials, lighting, and photorealistic details are added.
+
+2. **Refine the Generated Image**:
    - Switch to the "Edit" tab
-   - Use the pen tool to mark areas for editing (optional)
-   - Enter edit instructions
+   - Use the **pen tool** to mark specific areas for regeneration
+   - Enter refinement instructions
    - Click "Apply Edit"
 
-3. **Generate Video**:
+3. **Animate the Scene**:
    - Switch to the "Video" tab
-   - Select Veo model
+   - Select Veo 3 or 3.1 model
    - Describe the animation
    - Configure duration and parameters
    - Click "Generate Video"
